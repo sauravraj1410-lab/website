@@ -1,0 +1,438 @@
+<!DOCTYPE html>{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Starter Website</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #222;
+      --accent-color: #007bff;
+    }
+
+    body.dark {
+      --bg-color: #1a1a1a;
+      --text-color: #f0f0f0;
+      --accent-color: #00bcd4;
+    }
+
+    body.red {
+      --bg-color: #fff5f5;
+      --text-color: #330000;
+      --accent-color: #e53935;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color);
+      transition: background 0.3s, color 0.3s;
+      margin: 0;
+    }
+
+    nav {
+      background: var(--accent-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      color: #fff;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    nav .logo {
+      font-size: 1.4rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .nav-links, .right-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+
+    .dropdown {
+      position: relative;
+    }
+
+    .dropbtn {
+      padding: 0.5em 1em;
+      font-size: 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: none;
+      border: none;
+      color: white;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: var(--bg-color);
+      color: var(--text-color);
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      min-width: 150px;
+      z-index: 10;
+    }
+
+    .dropdown-content a {
+      display: block;
+      padding: 10px;
+      text-decoration: none;
+      color: var(--text-color);
+    }
+
+    .dropdown-content a:hover {
+      background: var(--accent-color);
+      color: #fff;
+    }
+
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+
+    .theme-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .theme-btn:hover { transform: scale(1.2); }
+
+    .red-btn { background: #e53935; }
+    .dark-btn { background: #1a1a1a; }
+    .white-btn { background: #fff; border: 2px solid #ddd; }
+
+    .profile-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      cursor: pointer;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .profile-icon:hover { transform: scale(1.1); }
+
+    .section {
+      padding: 60px 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .section h2 {
+      color: var(--accent-color);
+      margin-bottom: 20px;
+    }
+
+    .section img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .feature-card {
+      flex: 1 1 250px;
+      background: #f0f0f0;
+      padding: 20px;
+      border-radius: 12px;
+      color: #222;
+      transition: transform 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+
+    @media(max-width:700px){
+      .nav-links, .right-section { flex-direction: column; gap: 10px; }
+      .features { flex-direction: column; }
+    }
+
+    #chatbot-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-color);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+      z-index: 999;
+    }
+    #chatbot-btn:hover { transform: scale(1.1); }
+
+    #chat-window {
+      display: none;
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 320px;
+      height: 420px;
+      background: var(--bg-color);
+      border: 2px solid var(--accent-color);
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    #chat-header {
+      background: var(--accent-color);
+      color: white;
+      padding: 10px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    #chat-messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: calc(100% - 100px);
+    }
+
+    .msg {
+      padding: 8px 12px;
+      border-radius: 10px;
+      max-width: 80%;
+    }
+    .user { background: var(--accent-color); color: #fff; align-self: flex-end; }
+    .bot { background: #f1f1f1; color: #222; align-self: flex-start; }
+
+    #chat-input {
+      display: flex;
+      border-top: 1px solid #ccc;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    #chat-input input {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    #chat-input button {
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .small-note { font-size: 12px; color: #666; padding: 6px; text-align:center; }
+  </style>
+</head>
+<body class="white">
+  <nav>
+    <div class="logo">👉 IS21 Website</div>
+
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="contact">Contact Us</a>
+      <a href="game">Games</a>
+      <a href="telegram">Offers & Deals</a>
+      <a href="donate">Donation</a>
+      <a href="/images/">Gallery</a>
+
+      <div class="dropdown">
+        <button class="dropbtn">Entertainment ▼</button>
+        <div class="dropdown-content">
+          <a href="joke">Jokes</a>
+          <a href="story">Stories</a>
+          <a href="motivation">Motivational Quotes</a>
+          <a href="reasoning">Reasoning & Quiz</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-section">
+      <div class="theme-buttons">
+        <div class="theme-btn red-btn" title="Red Theme" onclick="setTheme('red')"></div>
+        <div class="theme-btn dark-btn" title="Dark Theme" onclick="setTheme('dark')"></div>
+        <div class="theme-btn white-btn" title="White Theme" onclick="setTheme('white')"></div>
+      </div>
+      <img src="{% static 'profile.jpg' %}" alt="Profile" class="profile-icon">
+    </div>
+  </nav>
+
+  <div class="section">
+    <h2>🌟 This website is launched on the occsion of OWNER birhtday on 14/10/2025</h2>
+    <img src="{% static 'welcome.png' %}" alt="Website Overview">
+    <p>This website is created FOR ENJOYING IN FREE TIME AND KNOW ABOUT THE OWNER</p>
+  </div>
+
+  <nav></nav>
+
+  <div class="section">
+    <h2>⚡ Features</h2>
+    <div class="features">
+      <div class="feature-card">
+        <h3>Interactive Games</h3>
+        <p>Play multiple quizzes and reasoning games with scores and timers.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Jokes & Stories</h3>
+        <p>Enjoy hundreds of jokes and engaging stories in Hindi .</p>
+      </div>
+      <div class="feature-card">
+        <h3>Motivation</h3>
+        <p>Daily motivational quotes to keep you inspired and productive.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Themes</h3>
+        <p>Switch between white, dark, and red themes for comfortable viewing.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📸 Photo Gallery</h2>
+    <img src="static/photo.jpg" alt="Photo 1">
+    <img src="static/ok.jpg" alt="Photo 2">
+  </div>
+
+  <button id="chatbot-btn" aria-label="Open chat">💬</button>
+
+  <div id="chat-window" role="dialog" aria-label="Chat with Buniya">
+    <div id="chat-header">🤖 Chat with Buniya</div>
+    <div id="chat-messages" aria-live="polite"></div>
+
+    <div class="small-note">Buniya is the site's AI. Ask: "Who made this site?"</div>
+
+    <div id="chat-input">
+      <!-- FIXED INPUT ID -->
+      <input id="userInput" placeholder="Type your message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <script>
+    function setTheme(theme){
+      document.body.className = theme;
+      localStorage.setItem('theme', theme);
+    }
+
+    window.onload = () => {
+      const savedTheme = localStorage.getItem('theme');
+      if(savedTheme) setTheme(savedTheme);
+    }
+
+    const chatBtn = document.getElementById('chatbot-btn');
+    const chatWindow = document.getElementById('chat-window');
+    const messages = document.getElementById('chat-messages');
+    const input = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    chatBtn.addEventListener('click', () => {
+      chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
+      if (chatWindow.style.display === 'flex' && messages.children.length === 0) {
+        appendMessage("Hi! I'm Buniya 🤖 — I can introduce the site's owner and explain the website. Ask me anything!", 'bot');
+      }
+    });
+
+    function appendMessage(content, sender) {
+      const msg = document.createElement('div');
+      msg.classList.add('msg', sender);
+      msg.textContent = content;
+      messages.appendChild(msg);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      appendMessage(text, 'user');
+      input.value = '';
+
+      const typingId = showTyping();
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+
+        if (!res.ok) {
+          throw new Error('Server error: ' + res.status);
+        }
+
+        const data = await res.json();
+        removeTyping(typingId);
+        appendMessage(data.reply || "Sorry, I didn't get a reply.", 'bot');
+
+      } catch (err) {
+        removeTyping(typingId);
+        appendMessage("⚠️ Error: " + err.message + ". Thanks for searching but the bot is not ready. — SAURAV", 'bot');
+      }
+    }
+
+    function showTyping() {
+      const id = 'typing-' + Date.now();
+      const el = document.createElement('div');
+      el.id = id;
+      el.classList.add('msg', 'bot');
+      el.textContent = 'Buniya is typing…';
+      messages.appendChild(el);
+      messages.scrollTop = messages.scrollHeight;
+      return id;
+    }
+
+    function removeTyping(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+  </script>
+</body>
+</html>

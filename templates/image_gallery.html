@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Gallery</title>
+  <link rel="stylesheet" href="{% static 'css/image_manager.css' %}">
+</head>
+<body>
+
+  <div class="container">
+    <h2>📸 Image Upload, Delete & Share</h2>
+
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <!-- Upload Form -->
+    <form method="post" enctype="multipart/form-data" class="upload-form">
+      {% csrf_token %}
+      <label class="file-label">
+        Select Images
+        <input type="file" name="images" id="imageInput" accept="image/*" multiple>
+      </label>
+      <button type="submit" class="btn upload">Upload</button>
+    </form>
+
+    <!-- Local Preview Before Upload -->
+    <div class="preview" id="preview"></div>
+
+    <hr/>
+
+    <!-- Display Uploaded Images -->
+    <h3>🖼️ Uploaded Images</h3>
+    {% if images %}
+      <div class="gallery">
+        {% for img in images %}
+          <div class="image-card">
+            <img src="{{ img.full_url }}" alt="{{ img.get_filename }}" style="width: 100%; height: auto; border-radius: 6px;">
+
+
+            <div class="info">
+              <p><b>{{ img.get_filename }}</b></p>
+              <small>{{ img.created_at|date:"d M Y, h:i A" }}</small>
+            </div>
+
+            <div class="actions">
+              <button class="btn share-btn" data-url="{{ img.full_url }}">Share</button>
+
+              <form method="post" action="{% url 'image_delete' img.pk %}">
+                {% csrf_token %}
+                <button class="btn delete" onclick="return confirm('Delete this image?');">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No images uploaded yet.</p>
+    {% endif %}
+
+  </div>
+
+  <script src="{% static 'js/image_manager.js' %}"></script>
+</body>
+</html>
